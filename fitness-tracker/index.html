@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fitness Progress Tracker</title>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Chart.js via CDN (required by the assignment) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!--
+    Our own scripts. Order matters:
+      1. storage.js  -> defines WorkoutStorage
+      2. charts.js   -> defines ChartManager
+      3. app.js      -> uses both
+    "defer" means they run after the HTML is parsed, in this order.
+  -->
+  <script src="js/storage.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Fitness Progress Tracker</h1>
+    <p>Log your sets, watch your strength grow.</p>
+  </header>
+
+  <main class="container">
+    <!-- Global status / error banner -->
+    <div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
+
+    <!-- ===== Log form ===== -->
+    <section class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading">Log a Set</h2>
+
+      <form id="workout-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="assignment-name">Assignment name</label>
+            <input type="text" id="assignment-name" name="name" list="assignment-suggestions"
+                   placeholder="e.g. Bench Press" maxlength="50" autocomplete="off"
+                   aria-describedby="name-error" required>
+            <datalist id="assignment-suggestions"></datalist>
+            <span class="field-error" id="name-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="workout-date">Date</label>
+            <input type="date" id="workout-date" name="date" aria-describedby="date-error" required>
+            <span class="field-error" id="date-error"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="weight">Weight (lbs)</label>
+            <input type="number" id="weight" name="weight" min="0" max="1500" step="0.5"
+                   placeholder="135" inputmode="decimal" aria-describedby="weight-error" required>
+            <span class="field-error" id="weight-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reps">Repetitions</label>
+            <input type="number" id="reps" name="reps" min="1" max="100" step="1"
+                   placeholder="10" inputmode="numeric" aria-describedby="reps-error" required>
+            <span class="field-error" id="reps-error"></span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add Set</button>
+      </form>
+    </section>
+
+    <!-- ===== Charts ===== -->
+    <section class="card" aria-labelledby="charts-heading">
+      <div class="section-header">
+        <h2 id="charts-heading">Progress</h2>
+        <label class="filter-label">
+          Show:
+          <select id="chart-filter">
+            <option value="all">All Assignments</option>
+          </select>
+        </label>
+      </div>
+
+      <p id="chart-empty" class="empty-state">No workouts logged yet. Add a set above to see your charts.</p>
+
+      <div class="charts-grid">
+        <figure class="chart-box">
+          <figcaption>Max Weight Over Time (lbs)</figcaption>
+          <div class="chart-wrapper"><canvas id="max-weight-chart" aria-label="Line chart of maximum weight per day" role="img"></canvas></div>
+        </figure>
+        <figure class="chart-box">
+          <figcaption>Total Volume Over Time (weight × reps)</figcaption>
+          <div class="chart-wrapper"><canvas id="volume-chart" aria-label="Bar chart of total volume per day" role="img"></canvas></div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===== History ===== -->
+    <section class="card" aria-labelledby="history-heading">
+      <div class="section-header">
+        <h2 id="history-heading">Workout History</h2>
+        <button type="button" id="clear-all" class="btn btn-danger">Clear All Data</button>
+      </div>
+      <div id="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Data is saved in your browser only (localStorage).</p>
+  </footer>
+</body>
+</html>
